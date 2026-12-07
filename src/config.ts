@@ -116,17 +116,10 @@ export interface TeamMember {
 export const team: readonly TeamMember[] = [
   {
     name: 'Anoop Kumar Mishra',
-    role: 'Owner (pending confirmation)',
-    bio: null,
+    role: 'Owner & Lead Architect',
+    bio: 'Anoop Kumar Mishra leads Yash Modular World as owner and lead architect, with 20 years of experience in interiors and modular design.',
     image: null,
-    imageAlt: 'Portrait of Anoop Kumar Mishra, owner of Yash Modular World',
-  },
-  {
-    name: null,
-    role: 'Lead Architect',
-    bio: null,
-    image: null,
-    imageAlt: 'Portrait of the lead architect at Yash Modular World',
+    imageAlt: 'Portrait of Anoop Kumar Mishra, owner and lead architect of Yash Modular World',
   },
 ];
 

@@ -97,6 +97,14 @@ if (teamGrid) {
     card.append(media, body);
     teamGrid.append(card);
   });
+
+  // With a single owner-architect, the section becomes one wide editorial
+  // profile rather than a half-empty two-column grid.
+  if (team.length === 1) {
+    teamGrid.classList.add('team__grid--single');
+    const onlyCard = teamGrid.firstElementChild;
+    if (onlyCard) onlyCard.classList.add('profile--single');
+  }
 }
 
 /* -------------------------------------------------------------------------
