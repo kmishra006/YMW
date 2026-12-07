@@ -6,7 +6,7 @@ import '@fontsource/manrope/latin-500.css';
 import '@fontsource/manrope/latin-600.css';
 import './styles.css';
 
-import { business, contactPending, locationLine } from './config';
+import { business, contactPending, locationLine, team } from './config';
 
 /* -------------------------------------------------------------------------
    Small DOM helpers
@@ -19,21 +19,90 @@ const $$ = <T extends Element>(selector: string, scope: ParentNode = document): 
   Array.from(scope.querySelectorAll<T>(selector));
 
 /* -------------------------------------------------------------------------
+   Team profiles (single source: src/config.ts)
+   ------------------------------------------------------------------------- */
+
+const teamGrid = $<HTMLElement>('[data-team-grid]');
+
+if (teamGrid) {
+  team.forEach((member, index) => {
+    const card = document.createElement('article');
+    card.className = 'profile';
+    card.dataset.reveal = '';
+    if (index % 2 === 1) card.classList.add('profile--offset');
+
+    const media = document.createElement('figure');
+    media.className = 'profile__media';
+
+    if (member.image) {
+      const img = document.createElement('img');
+      img.src = member.image;
+      img.alt = member.imageAlt;
+      img.width = 880;
+      img.height = 1100;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      media.append(img);
+    } else {
+      // Demonstration placeholder — never a fictional portrait.
+      const placeholder = document.createElement('div');
+      placeholder.className = 'profile__placeholder';
+
+      const mark = document.createElement('img');
+      mark.src = '/brand/ymw-mark.png';
+      mark.alt = '';
+      mark.width = 168;
+      mark.height = 155;
+      mark.className = 'profile__placeholder-mark';
+
+      const label = document.createElement('span');
+      label.textContent = 'Portrait to be supplied';
+
+      placeholder.append(mark, label);
+      media.append(placeholder);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'profile__body';
+
+    const role = document.createElement('p');
+    role.className = 'profile__role';
+    role.textContent = member.role;
+
+    const name = document.createElement('h3');
+    name.className = 'profile__name';
+    name.textContent = member.name ?? 'Name to be confirmed';
+
+    const bio = document.createElement('p');
+    bio.className = 'profile__bio';
+    bio.textContent = member.bio ?? 'Profile and photograph to be supplied by the studio.';
+
+    body.append(role, name, bio);
+
+    if (!member.name || !member.bio || !member.image) {
+      const chip = document.createElement('span');
+      chip.className = 'profile__pending';
+      chip.textContent = 'Placeholder — awaiting details';
+      body.append(chip);
+    }
+
+    card.append(media, body);
+    teamGrid.append(card);
+  });
+}
+
+/* -------------------------------------------------------------------------
    Header state on scroll
    ------------------------------------------------------------------------- */
 
 const header = $<HTMLElement>('[data-header]');
-const hero = $<HTMLElement>('.hero');
 
 const syncHeader = (): void => {
-  if (!header) return;
-  const threshold = hero ? hero.offsetHeight - 120 : 40;
-  header.classList.toggle('is-scrolled', window.scrollY > Math.min(threshold, 400));
+  header?.classList.toggle('is-scrolled', window.scrollY > 8);
 };
 
 syncHeader();
 window.addEventListener('scroll', syncHeader, { passive: true });
-window.addEventListener('resize', syncHeader, { passive: true });
 
 /* -------------------------------------------------------------------------
    Mobile navigation
@@ -79,11 +148,10 @@ if (menuToggle && mobileMenu) {
     }
   });
 
-  const desktopQuery = window.matchMedia('(min-width: 921px)');
-  const onBreakpoint = (event: MediaQueryListEvent): void => {
+  const desktopQuery = window.matchMedia('(min-width: 981px)');
+  desktopQuery.addEventListener('change', (event) => {
     if (event.matches) setMenu(false);
-  };
-  desktopQuery.addEventListener('change', onBreakpoint);
+  });
 }
 
 /* -------------------------------------------------------------------------
@@ -113,8 +181,7 @@ if (navLinks.length && 'IntersectionObserver' in window) {
 
       if (!activeId) return;
       navLinks.forEach((link) => {
-        const href = link.getAttribute('href');
-        if (href === `#${activeId}`) {
+        if (link.getAttribute('href') === `#${activeId}`) {
           link.setAttribute('aria-current', 'true');
         } else {
           link.removeAttribute('aria-current');
@@ -185,7 +252,7 @@ if (emailEl && business.email) {
 const whatsappEl = $<HTMLAnchorElement>('[data-biz="whatsapp"]');
 if (whatsappEl && business.phoneRaw) {
   const message = encodeURIComponent(
-    'Hello Yash Modular World, I would like to discuss an interior design consultation.',
+    'Hello Yash Modular World, I would like to discuss a modular kitchen or wardrobe consultation.',
   );
   whatsappEl.href = `https://wa.me/${business.phoneRaw}?text=${message}`;
   whatsappEl.target = '_blank';
@@ -213,7 +280,6 @@ if (consultCta && contactPending && pendingNote) {
     pendingNote.tabIndex = -1;
     pendingNote.focus();
     pendingNote.classList.remove('is-flash');
-    // Force a reflow so the animation can replay on repeat clicks.
     void pendingNote.offsetWidth;
     pendingNote.classList.add('is-flash');
   });
@@ -224,3 +290,50 @@ if (footerPending) footerPending.hidden = !contactPending;
 
 const yearEl = $<HTMLElement>('[data-year]');
 if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+/* -------------------------------------------------------------------------
+   Gallery lightbox
+   ------------------------------------------------------------------------- */
+
+const galleryItems = $$<HTMLButtonElement>('[data-lightbox-item]');
+const lightbox = $<HTMLDialogElement>('[data-lightbox]');
+
+if (galleryItems.length && lightbox && typeof lightbox.showModal === 'function') {
+  const lightboxImg = $<HTMLImageElement>('[data-lightbox-img]', lightbox);
+  const lightboxCaption = $<HTMLElement>('[data-lightbox-caption]', lightbox);
+  let current = 0;
+
+  const show = (index: number): void => {
+    current = (index + galleryItems.length) % galleryItems.length;
+    const trigger = galleryItems[current];
+    if (!trigger) return;
+
+    if (lightboxImg) {
+      lightboxImg.src = trigger.dataset.full ?? '';
+      lightboxImg.alt = trigger.dataset.alt ?? '';
+    }
+    if (lightboxCaption) lightboxCaption.textContent = trigger.dataset.caption ?? '';
+  };
+
+  galleryItems.forEach((trigger, index) => {
+    trigger.addEventListener('click', () => {
+      show(index);
+      lightbox.showModal();
+    });
+  });
+
+  $('[data-lightbox-close]', lightbox)?.addEventListener('click', () => lightbox.close());
+  $('[data-lightbox-prev]', lightbox)?.addEventListener('click', () => show(current - 1));
+  $('[data-lightbox-next]', lightbox)?.addEventListener('click', () => show(current + 1));
+
+  lightbox.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') show(current - 1);
+    if (event.key === 'ArrowRight') show(current + 1);
+  });
+
+  lightbox.addEventListener('click', (event) => {
+    if (event.target === lightbox || (event.target as HTMLElement).classList.contains('lightbox__inner')) {
+      lightbox.close();
+    }
+  });
+}

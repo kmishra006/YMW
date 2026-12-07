@@ -35,7 +35,47 @@ export const business: BusinessConfig = {
   mapsUrl: null,
 };
 
-export const locationLine = `${business.city}, ${business.region}, ${business.country}`;
+export const locationLine = `${business.city}, ${business.region}`;
 
 /** True while the company has not yet supplied verified contact channels. */
 export const contactPending = !business.phone && !business.email;
+
+/* -------------------------------------------------------------------------
+   Team
+   -------------------------------------------------------------------------
+   Real names, biographies and portraits must be supplied by the business.
+   While a value is `null`, the site shows a clearly labelled placeholder in
+   demonstration mode. Put portraits at:
+     public/images/team/owner.webp
+     public/images/team/lead-architect.webp
+   and set `image` to "/images/team/owner.webp" (etc.).
+   ------------------------------------------------------------------------- */
+
+export interface TeamMember {
+  readonly name: string | null;
+  readonly role: string;
+  /** Maximum ~25 words. `null` renders a placeholder sentence. */
+  readonly bio: string | null;
+  readonly image: string | null;
+  readonly imageAlt: string;
+}
+
+export const team: readonly TeamMember[] = [
+  {
+    name: null,
+    role: 'Owner',
+    bio: null,
+    image: null,
+    imageAlt: 'Portrait of the owner of Yash Modular World',
+  },
+  {
+    name: null,
+    role: 'Lead Architect',
+    bio: null,
+    image: null,
+    imageAlt: 'Portrait of the lead architect at Yash Modular World',
+  },
+];
+
+/** True while any profile is still a demonstration placeholder. */
+export const teamPending = team.some((member) => !member.name || !member.bio || !member.image);
