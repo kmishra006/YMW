@@ -6,7 +6,15 @@ import '@fontsource/manrope/latin-500.css';
 import '@fontsource/manrope/latin-600.css';
 import './styles.css';
 
-import { business, contactPending, locationLine, team } from './config';
+import {
+  business,
+  contactPending,
+  locationLine,
+  rating,
+  ratingDisplayable,
+  secondaryCategories,
+  team,
+} from './config';
 
 /* -------------------------------------------------------------------------
    Small DOM helpers
@@ -89,6 +97,46 @@ if (teamGrid) {
     card.append(media, body);
     teamGrid.append(card);
   });
+}
+
+/* -------------------------------------------------------------------------
+   Secondary product categories (single source: src/config.ts)
+   ------------------------------------------------------------------------- */
+
+const secondaryList = $<HTMLUListElement>('[data-secondary-categories]');
+
+if (secondaryList) {
+  secondaryCategories.forEach((label, index) => {
+    const item = document.createElement('li');
+
+    const num = document.createElement('span');
+    num.className = 'collections__secondary-num';
+    num.textContent = String(index + 1).padStart(2, '0');
+    num.setAttribute('aria-hidden', 'true');
+
+    const text = document.createElement('span');
+    text.textContent = label;
+
+    item.append(num, text);
+    secondaryList.append(item);
+  });
+}
+
+/* -------------------------------------------------------------------------
+   Optional rating (never shown without a named source and review count)
+   ------------------------------------------------------------------------- */
+
+const ratingEl = $<HTMLElement>('[data-rating]');
+
+if (ratingEl && ratingDisplayable && rating.value !== null) {
+  const valueEl = $<HTMLElement>('[data-rating-value]', ratingEl);
+  const metaEl = $<HTMLElement>('[data-rating-meta]', ratingEl);
+
+  if (valueEl) valueEl.textContent = `${rating.value}/5`;
+  if (metaEl) {
+    metaEl.textContent = `${rating.source} \u00b7 ${rating.count} reviews`;
+  }
+  ratingEl.hidden = false;
 }
 
 /* -------------------------------------------------------------------------
@@ -225,9 +273,16 @@ if (revealItems.length && 'IntersectionObserver' in window && !prefersReducedMot
    ------------------------------------------------------------------------- */
 
 const locationEl = $<HTMLElement>('[data-biz="location"]');
-if (locationEl) locationEl.textContent = locationLine;
+if (locationEl) {
+  // The full street address already contains the locality; avoid repeating it.
+  if (business.streetAddress) {
+    locationEl.hidden = true;
+  } else {
+    locationEl.textContent = locationLine;
+  }
+}
 
-const streetEl = $<HTMLElement>('[data-biz-street]');
+const streetEl = $<HTMLElement>('[data-biz="street"]');
 if (streetEl && business.streetAddress) {
   streetEl.textContent = business.streetAddress;
   streetEl.hidden = false;
@@ -242,11 +297,58 @@ if (phoneEl && business.phone && business.phoneRaw) {
 }
 
 const emailEl = $<HTMLAnchorElement>('[data-biz="email"]');
+const emailRow = $<HTMLElement>('[data-contact-row="email"]');
 if (emailEl && business.email) {
   emailEl.href = `mailto:${business.email}`;
   emailEl.textContent = business.email;
   emailEl.hidden = false;
+  emailRow?.removeAttribute('hidden');
   $('[data-biz-pending="email"]')?.setAttribute('hidden', '');
+}
+
+const hoursEl = $<HTMLElement>('[data-biz="hours"]');
+if (hoursEl) {
+  business.hours.forEach((entry) => {
+    const row = document.createElement('span');
+    row.className = 'contact__hours-row';
+
+    const days = document.createElement('span');
+    days.textContent = entry.days;
+
+    const time = document.createElement('span');
+    time.textContent = entry.time;
+
+    row.append(days, time);
+    hoursEl.append(row);
+  });
+}
+
+const mapsEl = $<HTMLAnchorElement>('[data-biz="maps"]');
+if (mapsEl && business.mapsUrl) {
+  mapsEl.href = business.mapsUrl;
+  mapsEl.target = '_blank';
+  mapsEl.rel = 'noopener noreferrer';
+  mapsEl.hidden = false;
+}
+
+const footerContact = $<HTMLElement>('[data-footer-contact]');
+if (footerContact) {
+  if (business.streetAddress) {
+    const street = document.createElement('span');
+    street.textContent = business.streetAddress;
+    footerContact.append(street);
+  } else {
+    const locality = document.createElement('span');
+    locality.textContent = locationLine;
+    footerContact.append(locality);
+  }
+
+  if (business.phone && business.phoneRaw) {
+    const call = document.createElement('a');
+    call.href = `tel:+${business.phoneRaw}`;
+    call.textContent = business.phone;
+    footerContact.append(call);
+  }
 }
 
 const whatsappEl = $<HTMLAnchorElement>('[data-biz="whatsapp"]');
@@ -284,9 +386,6 @@ if (consultCta && contactPending && pendingNote) {
     pendingNote.classList.add('is-flash');
   });
 }
-
-const footerPending = $<HTMLElement>('.site-footer__pending');
-if (footerPending) footerPending.hidden = !contactPending;
 
 const yearEl = $<HTMLElement>('[data-year]');
 if (yearEl) yearEl.textContent = String(new Date().getFullYear());

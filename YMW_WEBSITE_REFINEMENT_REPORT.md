@@ -89,6 +89,9 @@ All values remain CSS custom properties in `:root`. No section introduces an ad-
 9. **Contact** rebuilt around “Let’s Design Your Space.”, a clean details card and honest pending states.
 10. **Footer** moved to warm ivory (the black wordmark would not read on charcoal), with logo, minimal nav, studio line and legal bar.
 11. **Motion** limited to a hero image entrance, hover transitions and scroll reveals; all disabled under `prefers-reduced-motion`.
+12. **Secondary categories** added as a compact four-item row beneath the two collection cards (Bedroom Furniture, Custom Storage, Study & Dressing, Office Furniture).
+13. **Trust band** added: four short principles with no testimonials, plus a hidden rating slot that only renders with a named source and review count.
+14. **Contact** now shows the publicly listed address, phone, hours and a Maps link, with click-to-call and WhatsApp actions; details are marked as pending owner confirmation.
 
 ---
 
@@ -96,10 +99,10 @@ All values remain CSS custom properties in `:root`. No section introduces an ad-
 
 | Measure | Before | After |
 | --- | --- | --- |
-| Visible words in the page (all UI + copy) | ~600 | **280** |
-| Main marketing copy (headings, leads, product lines) | — | **188** (target 150–220) |
+| Visible words in the page (all UI + copy) | ~600 | **374** |
+| Main marketing copy (headings, leads, product lines) | — | **242** |
 | Hero headline | 5 words + 2-line alternative | **3 words** |
-| About copy | three paragraphs + three bullets | **17 words**, one sentence |
+| About copy | three paragraphs + three bullets | **18 words**, one sentence |
 | Service descriptions | six × ~20 words | two × 7 words |
 | Process copy | four × ~18 words | four × 3 words |
 
@@ -109,9 +112,11 @@ All invented history, experience, statistics and achievements were removed or ne
 
 ## 7. Owner and architect section
 
-- Implemented as **Section 06 — The People Behind YMW**, two 4:5 profiles, side by side on desktop and stacked on mobile.
+- Implemented as **Section 07 — The People Behind YMW**, two 4:5 profiles, side by side on desktop and stacked on mobile.
 - Content is declared in one place: `src/config.ts` → `team: TeamMember[]` (name, role, 25-word bio, image, alt).
-- **No portraits, names or biographies were supplied**, so the site renders clearly labelled demonstration placeholders: the flower mark at 32% opacity, “Portrait to be supplied”, “Name to be confirmed”, “Profile and photograph to be supplied by the studio.” and a “Placeholder — awaiting details” chip. No fictional person was generated or implied.
+- **Owner:** Anoop Kumar Mishra, designation “Owner (pending confirmation)”. His photograph and biography have not been supplied, so the profile renders clearly labelled placeholders: the flower mark at 32% opacity, “Portrait to be supplied”, “Profile and photograph to be supplied by the studio.” and a “Placeholder — awaiting details” chip.
+- **Lead architect:** name, portrait and biography remain unset and render the same explicit placeholder.
+- No fictional person, qualification or achievement was generated or implied.
 - To go live: place `owner.webp` / `lead-architect.webp` in `public/images/team/`, set `name`, `bio` and `image` in `src/config.ts`, rebuild. The placeholder disappears automatically per profile.
 
 ---
@@ -187,7 +192,7 @@ No claim is made that hosting-level headers were exercised: the preview server d
 | --- | --- | --- |
 | TypeScript | `npm run typecheck` | **exit 0** |
 | Lint | `npm run lint` | **exit 0** |
-| Production build | `npm run build` | **exit 0**, built in 0.65 s |
+| Production build | `npm run build` | **exit 0**, built in under 1 s |
 | Dependency audit | `bun audit` | **No vulnerabilities found (165 packages)** |
 | Production HTTP | `vite preview` on 127.0.0.1:4173 | `/`, logo, favicon, OG, hero and detail images all **200** |
 | Console | Chromium after navigation, menu, lightbox and CTA tests | **no errors** |
@@ -195,7 +200,7 @@ No claim is made that hosting-level headers were exercised: the preview server d
 | Broken images | 19 images, all decoded | **0 broken** |
 | Headings | one `<h1>`, ordered `<h2>`/`<h3>` | Pass |
 
-Output sizes: HTML 24.9 kB (gzip 4.6) · CSS 19.9 kB (gzip 5.0) · JS 4.9 kB (gzip 2.0) · `dist` 1.2 MB including all imagery.
+Output sizes: HTML 25.0 kB (gzip 4.6) · CSS 22.7 kB (gzip 5.4) · JS 6.8 kB (gzip 2.8) · `dist` 1.2 MB including all imagery.
 
 **Interaction tests (observed):** mobile menu opens/closes by button and Escape, focus moves to the first link and returns to the toggle, `main`/footer become `inert`, page scroll is locked; gallery lightbox opens modally, advances with the next control, closes with Escape and restores focus to the trigger; “Book a Consultation” focuses and flashes the pending-contact note rather than pretending to submit.
 
@@ -207,7 +212,7 @@ Output sizes: HTML 24.9 kB (gzip 4.6) · CSS 19.9 kB (gzip 5.0) · JS 4.9 kB (gz
 
 All in `screenshots/`, captured from the production build at 127.0.0.1:4173:
 
-`01-hero-desktop` · `02-collections-desktop` · `03-collections-cards` · `04-details-desktop` · `05-about-team-desktop` · `06-team-desktop` · `07-gallery-desktop` · `08-process-desktop` · `09-contact-desktop` · `10-hero-mobile` · `11-menu-mobile` · `12-collections-mobile` · `13-team-mobile` · `14-gallery-mobile` · `15-contact-mobile` · `16-lightbox-desktop`.
+`01-hero-desktop` · `02-collections-desktop` · `03-collections-cards` · `04-details-desktop` · `05-about-team-desktop` · `06-team-desktop` · `07-gallery-desktop` · `08-process-desktop` · `09-contact-desktop` · `10-hero-mobile` · `11-menu-mobile` · `12-collections-mobile` · `13-team-mobile` · `14-gallery-mobile` · `15-contact-mobile` · `16-lightbox-desktop` · `17-trust-desktop` · `18-team-captions-desktop` · `19-footer-desktop`.
 
 Some captures are letterboxed by the preview panel's canvas size; layout dimensions were verified through the DOM rather than the image scale.
 
@@ -215,12 +220,14 @@ Some captures are letterboxed by the preview panel's canvas size; layout dimensi
 
 ## 14. Missing information and assets (BLOCKED on the client)
 
-1. Owner and lead architect: names, photographs, 25-word biographies, verified designations.
-2. Verified phone, email, WhatsApp number, street address and Google Maps link.
-3. Confirmation of the service list and the four-step process.
-4. Real project photography (current imagery is representative only).
-5. Verified social media links.
-6. Production domain, so `og:image` can become an absolute URL and indexing can be enabled.
+1. Owner portrait and 25-word biography; confirmation of the “Owner” designation.
+2. Lead architect: name, photograph and biography.
+3. Owner confirmation of the publicly listed phone, address, hours, WhatsApp and Maps link; email address.
+4. Rating source and review count (without both, the 4.9/5 component stays hidden).
+5. Confirmation of the service list, secondary categories and the four-step process.
+6. Real project photography (current imagery is representative only).
+7. Verified social media links.
+8. Production domain, so `og:image` can become an absolute URL and indexing can be enabled.
 
 ---
 
@@ -241,4 +248,31 @@ Some captures are letterboxed by the preview panel's canvas size; layout dimensi
 
 **READY FOR CONTROLLED CLIENT REVIEW — NOT APPROVED FOR PUBLIC LAUNCH.**
 
-The visual refinement, official logo integration, content reduction, responsive layout, accessibility basics, security configuration, build and audits are complete and passing. Public launch should wait for the real team portraits and biographies, verified contact channels, confirmed process/services, project photography, a production domain, and the client's explicit approval to remove `noindex`.
+The visual refinement, logo integration, business-detail wiring, responsive layout, accessibility basics, security configuration, build and audits are complete and passing. Public launch should wait for the owner's confirmation of his designation and contact details, real team portraits and biographies, a rating source and count if the score is to be shown, confirmed process/services, project photography, a production domain, and explicit approval to remove `noindex`.
+
+---
+
+## 17. Addendum — business information and owner profile
+
+Added after the initial refinement, from publicly listed business research supplied by the client. All values live in `src/config.ts` and remain subject to owner confirmation.
+
+| Field | Configured value | Rendered as |
+| --- | --- | --- |
+| Company / short name | Yash Modular World / YMW | Logo lockup, metadata, footer |
+| Owner | Anoop Kumar Mishra | Team profile heading |
+| Designation | Owner (pending confirmation) | Profile role line |
+| Location | Hafeezpet, Hyderabad, Telangana | Contact + footer |
+| Phone | +91 98668 90395 | Click-to-call link, footer, consultation CTA |
+| Address | 4-1756, My Home Mangala Road, B Block, Prem Nagar, Hafeezpet, Hyderabad, Telangana 500049 | Contact card + footer |
+| Hours | Mon–Sat 9 AM–9 PM; Sun 9 AM–5 PM | Contact card |
+| WhatsApp | `wa.me/919866890395` with a prefilled message | Contact button (no longer hidden) |
+| Maps | Google Maps search for the listed business and address | “Get directions” link, opened in a new tab with `noopener` |
+| Rating | 4.9/5 recorded in config | **Not displayed** — source and review count are null, so the component stays hidden rather than showing an unattributed score |
+
+**Secondary categories** are now rendered under the two primary collections: Bedroom Furniture, Custom Storage Solutions, Study and Dressing Units, Office Furniture and Workstations.
+
+**Trust section** added as a compact four-item band (Thoughtful Design, Practical Functionality, Clear Quotations, Personalised Solutions) with no testimonials or invented claims.
+
+**Copy changes:** About now reads “Thoughtfully Designed. Beautifully Crafted.” with the supplied 18-word sentence; the pending-contact placeholder disappears because a phone number is configured, replaced by the line “Publicly listed details — owner confirmation pending.”
+
+**Verification after the change:** typecheck, lint and build exit 0; no console errors; overflow remains 0 px at 360/390/768/1024/1440/1920; the phone resolves to `tel:+919866890395`, WhatsApp to `wa.me/919866890395`, Maps to a Google Maps search; the email row stays hidden because no email is listed; the rating stays hidden by design. WhatsApp button contrast was corrected from 3.77:1 to **5.51:1** (hover 7.39:1) to meet WCAG AA.
