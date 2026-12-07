@@ -233,7 +233,7 @@ Some captures are letterboxed by the preview panel's canvas size; layout dimensi
 - **Not tested on physical iOS/Android devices**; responsive checks were Chromium viewport emulation.
 - Placeholder portraits and pending contact details are intentional, not finished content.
 - `og:image` remains root-relative until a production domain exists.
-- No deployment was performed.
+- No deployment was run from this machine. The repository is connected to Netlify (a Netlify bot commit exists on `origin/master`), so pushing to `master` can trigger a build; the deployment result was not verified here.
 
 ---
 
